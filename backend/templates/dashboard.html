@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Sentiment Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-box">
+            <h1>Welcome to Dashboard</h1>
+            <p class="dashboard-subtitle">AI Sentiment Analysis Platform</p>
+            
+            <div class="dashboard-content">
+                <a href="/analyzer" class="btn-primary dashboard-btn">Open Sentiment Analyzer</a>
+                
+                <div class="dashboard-info">
+                    <p>Use the analyzer to detect sentiment in your text using AI.</p>
+                </div>
+            </div>
+            
+            <div class="dashboard-footer">
+                <a href="/login" class="logout-link">Logout</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

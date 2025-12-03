@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sentiment Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="centered-box">
+            <h1>AI Sentiment Analyzer</h1>
+            <p class="subtitle">Analyze the sentiment of your text using AI</p>
+            
+            <div class="input-section">
+                <textarea 
+                    id="textInput" 
+                    rows="8" 
+                    placeholder="Enter your text here to analyze sentiment..."
+                ></textarea>
+                
+                <button id="analyzeBtn" class="btn-primary">Analyze Sentiment</button>
+            </div>
+            
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Analyzing sentiment...</p>
+            </div>
+            
+            <div id="resultBox" class="result-box hidden">
+                <p id="resultText"></p>
+            </div>
+            
+            <div id="errorBox" class="error-box hidden"></div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

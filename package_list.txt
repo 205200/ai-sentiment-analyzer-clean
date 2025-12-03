@@ -1,0 +1,113 @@
+AI-Powered Sentiment Analyzer - Package File List
+===================================================
+
+Required files for final ZIP packaging (production-ready):
+
+BACKEND FILES:
+--------------
+backend/app.py
+backend/requirements.txt
+backend/templates/login.html
+backend/templates/dashboard.html
+backend/templates/analyzer.html
+backend/static/style.css
+backend/static/script.js
+
+FRONTEND FILES:
+---------------
+frontend/index.html
+
+TEST FILES:
+-----------
+tests/test_app.spec.ts
+
+DOCUMENTATION:
+--------------
+README.md
+docs/README_DRAFT.md
+run_instructions.txt
+package_list.txt (this file)
+
+CONFIGURATION (Optional but recommended):
+-----------------------------------------
+package.json (for Playwright tests)
+.gitignore (to exclude node_modules, venv, etc.)
+
+EXCLUDED FROM PACKAGE (do not include):
+----------------------------------------
+venv/ (virtual environment - recreate on deployment)
+node_modules/ (npm packages - install with npm install)
+__pycache__/ (Python cache files)
+*.pyc (compiled Python files)
+test-results/ (Playwright test results)
+.cache/ (HuggingFace model cache - downloaded on first run)
+.env (environment variables - configure separately)
+*.log (log files)
+
+MINIMAL PACKAGE CONTENTS (for deployment):
+------------------------------------------
+1. backend/app.py
+2. backend/requirements.txt
+3. backend/templates/*.html (all 3 files)
+4. backend/static/*.css (style.css)
+5. backend/static/*.js (script.js)
+6. README.md (main documentation)
+7. run_instructions.txt (deployment guide)
+
+OPTIONAL BUT USEFUL:
+--------------------
+- frontend/index.html (standalone demo)
+- tests/test_app.spec.ts (for testing)
+- docs/README_DRAFT.md (additional docs)
+- package.json (for running tests)
+- .gitignore (for version control)
+
+ZIP PACKAGE STRUCTURE:
+----------------------
+ai-playwright-project.zip
+│
+├── backend/
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── templates/
+│   │   ├── login.html
+│   │   ├── dashboard.html
+│   │   └── analyzer.html
+│   └── static/
+│       ├── style.css
+│       └── script.js
+│
+├── frontend/
+│   └── index.html
+│
+├── tests/
+│   └── test_app.spec.ts
+│
+├── docs/
+│   └── README_DRAFT.md
+│
+├── README.md
+├── run_instructions.txt
+├── package_list.txt
+└── package.json (optional)
+
+TOTAL FILE COUNT: ~15-20 files (excluding dependencies)
+
+SIZE ESTIMATE:
+--------------
+Code files: ~50-100 KB
+Documentation: ~20-30 KB
+Total package: ~100-200 KB (without dependencies)
+
+Dependencies downloaded separately:
+- Python packages: ~1-2 GB (first install)
+- Playwright browsers: ~500 MB (if including tests)
+- HuggingFace model: ~500 MB (downloaded on first run)
+
+NOTES:
+------
+- All dependencies are in requirements.txt and package.json
+- Models are downloaded automatically on first run
+- Virtual environment should be created on deployment machine
+- Follow run_instructions.txt for deployment steps
+

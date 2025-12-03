@@ -1,0 +1,202 @@
+============================================
+FLASK AI SENTIMENT ANALYZER - RUN INSTRUCTIONS
+============================================
+
+LOCAL DEVELOPMENT (Windows)
+============================
+
+1. Prerequisites:
+   - Python 3.8 or higher installed
+   - pip package manager (comes with Python)
+
+2. Navigate to project directory:
+   cd ai-playwright-project
+
+3. Create and activate virtual environment:
+   
+   # Create virtual environment
+   python -m venv venv
+   
+   # Activate virtual environment
+   # PowerShell:
+   .\venv\Scripts\Activate.ps1
+   
+   # Command Prompt:
+   venv\Scripts\activate.bat
+
+4. Install dependencies:
+   pip install -r backend/requirements.txt
+   
+   NOTE: First installation takes 5-10 minutes as it downloads:
+   - HuggingFace AI model (~500MB)
+   - PyTorch and dependencies
+   - All other packages
+
+5. Run the Flask server:
+   
+   # Development mode (with auto-reload):
+   cd backend
+   python app.py
+   
+   # OR Production mode (using gunicorn):
+   cd backend
+   gunicorn app:app --bind 127.0.0.1:5000
+   
+   The server will start at: http://127.0.0.1:5000
+
+6. Access the application:
+   - Open browser: http://127.0.0.1:5000
+   - Login credentials:
+     Username: student
+     Password: 1234
+
+IMPORTANT NOTES:
+- Model download happens automatically on first run
+- CORS is enabled for development
+- Server runs on port 5000 by default
+- First startup takes longer due to model loading
+
+
+DEPLOYMENT TO RENDER (Free Hosting)
+====================================
+
+1. Create account at: https://render.com
+   - Sign up with GitHub (recommended)
+
+2. Prepare your code repository:
+   - Push code to GitHub repository
+   - Ensure all files are committed
+
+3. Create a new Web Service on Render:
+   - Click "New +" → "Web Service"
+   - Connect your GitHub repository
+   - Select the repository containing this project
+
+4. Configure the service:
+   
+   Name: ai-sentiment-analyzer (or your choice)
+   
+   Region: Select closest to you
+   
+   Branch: main (or your main branch)
+   
+   Root Directory: backend
+   
+   Runtime: Python 3
+   
+   Build Command:
+   pip install -r requirements.txt
+   
+   Start Command:
+   gunicorn app:app
+   
+   Instance Type: Free tier
+
+5. Environment Variables (Optional):
+   - PORT: Render sets this automatically
+   - PYTHON_VERSION: 3.11 (or your preferred version)
+
+6. Deploy:
+   - Click "Create Web Service"
+   - Wait for build to complete (5-15 minutes first time)
+   - Your app will be live at: https://your-app-name.onrender.com
+
+7. Important Deployment Notes:
+   - Model download happens during first deployment (takes time)
+   - Render free tier spins down after 15 minutes of inactivity
+   - First request after spin-down takes ~30 seconds (cold start)
+   - CORS will work automatically (configure if needed)
+   - Update frontend API URL to point to your Render URL
+
+8. Update Frontend for Production:
+   - Edit backend/static/script.js
+   - Change: http://127.0.0.1:5000/api/analyze
+   - To: https://your-app-name.onrender.com/api/analyze
+   
+   OR use environment variable for dynamic URL
+
+
+BUILD COMMAND
+=============
+pip install -r backend/requirements.txt
+
+This installs:
+- Flask (web framework)
+- flask-cors (CORS support)
+- transformers (HuggingFace models)
+- torch (deep learning)
+- sentencepiece (tokenization)
+- scipy (scientific computing)
+- gunicorn (production server)
+
+
+START COMMAND (Production)
+===========================
+cd backend && gunicorn app:app
+
+For local testing with gunicorn:
+gunicorn app:app --bind 127.0.0.1:5000
+
+
+CORS CONFIGURATION
+==================
+- Currently enabled for all origins (development)
+- For production, configure in backend/app.py:
+  
+  from flask_cors import CORS
+  CORS(app, origins=["https://your-frontend-domain.com"])
+  
+  OR allow specific origins:
+  CORS(app, resources={r"/api/*": {"origins": ["https://your-domain.com"]}})
+
+
+MODEL DOWNLOAD NOTES
+====================
+- Model: cardiffnlp/twitter-roberta-base-sentiment
+- Size: ~500MB
+- First download: Automatically on first run
+- Cached location: ~/.cache/huggingface/ (or system temp)
+- On Render: Downloaded during build/deployment
+- Subsequent runs: Uses cached model (faster startup)
+
+
+TROUBLESHOOTING
+===============
+
+Port Already in Use:
+- Change port in app.py: app.run(port=5001)
+- Or kill process using port 5000
+
+Model Download Fails:
+- Check internet connection
+- Ensure ~1GB free disk space
+- Model caches in user home directory
+
+Gunicorn Not Found:
+- Make sure virtual environment is activated
+- Run: pip install -r backend/requirements.txt
+
+Render Deployment Issues:
+- Check build logs in Render dashboard
+- Ensure root directory is set to "backend"
+- Verify build command is correct
+- Check Python version compatibility
+
+CORS Errors:
+- Ensure flask-cors is installed
+- Check CORS configuration in app.py
+- Verify frontend URL matches allowed origins
+
+
+SUPPORT
+=======
+For issues, check:
+- Render build logs
+- Flask server console output
+- Browser developer console (F12)
+
+
+============================================
+End of Instructions
+============================================
+
