@@ -1,65 +1,25 @@
 """
-Flask backend for AI-powered web app.
-Main application file with routes for login, dashboard, and AI analysis.
+Flask backend for AI-powered web app - Lightweight version for PythonAnywhere.
+Uses HuggingFace Inference API instead of local models.
 """
 
-# Third-party imports
-import numpy as np
 from flask import Flask, render_template, request, jsonify, redirect
 from flask_cors import CORS
-from scipy.special import softmax
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
-
-MODEL_NAME = "cardiffnlp/twitter-roberta-base-sentiment"
-
-# Load tokenizer and model (CPU only, no GPU required)
-print(f"Loading model: {MODEL_NAME}...")
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
-# Ensure model is on CPU (Windows compatible, no GPU required)
-model.eval()
-print("Model loaded successfully!")
-
-# Label mapping for the model output
-LABELS = ["Negative", "Neutral", "Positive"]
-
-
-def analyze_text(text):
-    """
-    Analyzes text sentiment using the HuggingFace model.
-    
-    Args:
-        text (str): Text to analyze
-        
-    Returns:
-        str: Sentiment label - "Negative", "Neutral", or "Positive"
-    """
-    # Tokenize the text
-    encoded_input = tokenizer(text, return_tensors='pt', truncation=True, max_length=512)
-    
-    # Run inference (automatically uses CPU if no GPU available)
-    outputs = model(**encoded_input)
-    
-    # Get scores and apply softmax
-    scores = outputs.logits[0].detach().numpy()
-    scores = softmax(scores)
-    
-    # Get the label with highest score
-    label_id = np.argmax(scores)
-    label = LABELS[label_id]
-    
-    return label
-
+import requests
 
 app = Flask(__name__)
 # Enable CORS for all routes to allow frontend access
 CORS(app)
 
+# HuggingFace Inference API configuration
+HF_API_URL = "https://api-inference.huggingface.co/models/cardiffnlp/twitter-roberta-base-sentiment"
+HF_HEADERS = {"Authorization": "Bearer YOUR_API_KEY"}
+
 
 @app.route('/')
 def index():
-    """Redirect to login page."""
-    return render_template('login.html')
+    """Home route - simple API status."""
+    return "API is Live!"
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -86,7 +46,7 @@ def analyzer_page():
 @app.route('/api/analyze', methods=['POST'])
 def api_analyze():
     """
-    API endpoint for sentiment analysis using HuggingFace model.
+    API endpoint for sentiment analysis using HuggingFace Inference API.
     
     Expected JSON: {'text': 'your text to analyze'}
     Returns JSON: {'label': 'Negative'|'Neutral'|'Positive'}
@@ -100,13 +60,57 @@ def api_analyze():
         text = data.get('text', '').strip()
         
         if not text:
-            return jsonify({'error': 'No text provided for analysis'}), 400
+            return jsonify({'error': 'Text is required'}), 400
         
-        # Perform real sentiment analysis
-        label = analyze_text(text)
+        # Prepare payload for HuggingFace Inference API
+        payload = {"inputs": text}
         
-        return jsonify({'label': label}), 200
+        # Send request to HuggingFace Inference API
+        response = requests.post(HF_API_URL, headers=HF_HEADERS, json=payload, timeout=30)
         
+        # Check if request was successful
+        if response.status_code != 200:
+            error_msg = f"HuggingFace API error: {response.status_code}"
+            try:
+                error_data = response.json()
+                error_msg = error_data.get('error', error_msg)
+            except:
+                pass
+            return jsonify({'error': error_msg}), response.status_code
+        
+        result = response.json()
+        
+        # Handle different response formats from HuggingFace API
+        if isinstance(result, list) and len(result) > 0:
+            if isinstance(result[0], list) and len(result[0]) > 0:
+                # Extract label from nested structure
+                label_item = result[0][0]
+                if isinstance(label_item, dict) and 'label' in label_item:
+                    label = label_item['label']
+                else:
+                    return jsonify({'error': 'Unexpected API response format'}), 500
+            else:
+                return jsonify({'error': 'Unexpected API response format'}), 500
+        elif isinstance(result, dict) and 'label' in result:
+            label = result['label']
+        else:
+            return jsonify({'error': 'Unexpected API response format'}), 500
+        
+        # Map HuggingFace label to our format
+        label_lower = label.lower()
+        if "positive" in label_lower:
+            sentiment = "Positive"
+        elif "negative" in label_lower:
+            sentiment = "Negative"
+        else:
+            sentiment = "Neutral"
+        
+        return jsonify({'label': sentiment}), 200
+        
+    except requests.exceptions.Timeout:
+        return jsonify({'error': 'Request timeout - HuggingFace API took too long to respond'}), 504
+    except requests.exceptions.RequestException as e:
+        return jsonify({'error': f'Network error: {str(e)}'}), 500
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -115,4 +119,3 @@ if __name__ == '__main__':
     # Run Flask app on localhost, port 5000
     # For production: set debug=False and configure proper host/port
     app.run(debug=True, host='127.0.0.1', port=5000)
-
